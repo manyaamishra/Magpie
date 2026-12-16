@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RACER — Intelligent LLM Routing</title>
+  <style>
+    body{font-family:Arial,sans-serif;max-width:900px;margin:40px auto;padding:0 18px;background:#f6f7fb;color:#172033}
+    .panel{background:white;padding:24px;border-radius:14px;box-shadow:0 4px 20px #15204412}
+    textarea{width:100%;min-height:110px;padding:12px;box-sizing:border-box;border:1px solid #ccd2df;border-radius:8px}
+    button{margin-top:12px;padding:11px 20px;border:0;border-radius:8px;background:#2459d3;color:white;cursor:pointer}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f2f7;padding:14px;border-radius:8px}
+    .muted{color:#64708a}
+  </style>
+</head>
+<body>
+  <h1>RACER</h1>
+  <p class="muted">Resource-Aware Cost, Accuracy and Efficiency Routing</p>
+  <div class="panel">
+    <label for="query"><b>Enter a query</b></label>
+    <textarea id="query" placeholder="Ask a question..."></textarea>
+    <button id="submit">Route query</button>
+    <p id="status" class="muted"></p>
+    <h3>Response</h3><pre id="answer">Your answer will appear here.</pre>
+    <h3>Routing details</h3><pre id="details">No query submitted yet.</pre>
+  </div>
+<script>
+document.getElementById("submit").addEventListener("click", async () => {
+  const query = document.getElementById("query").value.trim();
+  const status = document.getElementById("status");
+  if (!query) { status.textContent = "Please enter a query."; return; }
+  status.textContent = "Processing...";
+  try {
+    const response = await fetch("/query", {
+      method: "POST", headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({query})
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Request failed");
+    document.getElementById("answer").textContent = data.response || "";
+    document.getElementById("details").textContent = JSON.stringify({
+      selected_model: data.selected_model,
+      predicted_quality: data.predicted_quality,
+      features: data.features,
+      latency_ns: data.total_duration_ns,
+      prompt_tokens: data.prompt_eval_count,
+      completion_tokens: data.eval_count
+    }, null, 2);
+    status.textContent = "Completed.";
+  } catch (error) {
+    status.textContent = "Error: " + error.message;
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.joblib
+results/*.csv
+data/MATH500/
+data/RACER_initial_500_queries.csv
+data/math500_queries.csv

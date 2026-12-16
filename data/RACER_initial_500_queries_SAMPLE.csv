@@ -1,0 +1,3 @@
+query_id,query,difficulty,topic,ground_truth,reference_solution,source,original_id,level
+1,What is the time complexity of binary search?,easy,computer science,O(log n),Binary search halves the search interval at each step.,sample,sample-1,easy
+2,Explain how merge sort works.,medium,computer science,Divide and conquer sorting algorithm,"Split, recursively sort, and merge the halves.",sample,sample-2,medium
